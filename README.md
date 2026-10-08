@@ -14,11 +14,16 @@ a microservices-based event ticketing platform where users can register, browse 
 
 **infrastructure:** docker + docker compose, rabbitmq (async messaging) (not yet here), redis (seat locking)
 
+**this project is NOT vibe-coded. just wanted to note it down.** 
+
 ---
 
 ## progress
 
-**what's cooking:** aligning user auth with other services! thank you.
+**what's cooking:** aligning user auth with ticket service. never implemented auth with go so will see how it's gonna happen.
+
+### v0.8
+- added auth to booking service. going jwt based, we now don't put userId in the request body and instead retrieve it from the auth token! amazing stuff. rn don't have the logic which adds auth token in as a header and calls that service but if i deem it necessary that's going to be added. that's all.
 
 ### v0.7
 - added auth to user service. 

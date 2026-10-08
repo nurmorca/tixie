@@ -5,6 +5,7 @@ import com.tixie.booking.data.entity.Booking;
 import com.tixie.booking.service.BookingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,6 +27,7 @@ public class BookingController {
         return ResponseEntity.ok(bookingService.getAllBookings());
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @bookingSecurity.isOwner(#id, authentication.principal.id)")
     @GetMapping("/{id}")
     public ResponseEntity<Booking> getBookingById(@PathVariable int id) {
         return ResponseEntity.ok(bookingService.getBookingById(id));
@@ -42,6 +44,7 @@ public class BookingController {
         return ResponseEntity.ok("Booking canceled");
     }
 
+    @PreAuthorize("hasRole('USER')")
     @PostMapping("/create")
     public ResponseEntity<Booking> createBooking(@RequestBody BookingRequestDTO bookingRequestDTO) {
         return ResponseEntity.ok(bookingService.createBooking(bookingRequestDTO));

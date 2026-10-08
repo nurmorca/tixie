@@ -14,6 +14,8 @@ services:
       - "5433:5432"
     volumes:
       - user-postgres-data:/var/lib/postgresql/data
+    networks:
+      - default
 
   user:
     build: ./user
@@ -76,6 +78,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://booking-postgres:5432/bookingdb
       SPRING_DATASOURCE_USERNAME: admin
       SPRING_DATASOURCE_PASSWORD: admin123
+      JWT_SECRET: dev-only-replace-me-with-a-long-random-value-1234567890
     depends_on:
       - booking-postgres
 

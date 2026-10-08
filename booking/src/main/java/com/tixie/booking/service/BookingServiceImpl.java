@@ -3,15 +3,19 @@ package com.tixie.booking.service;
 import com.tixie.booking.client.TicketApiClient;
 import com.tixie.booking.client.UserApiClient;
 import com.tixie.booking.data.dto.BookingRequestDTO;
+import com.tixie.booking.data.dto.ReservedTicketOpsDTO;
 import com.tixie.booking.data.dto.TicketsDTO;
 import com.tixie.booking.data.dto.UserDTO;
 import com.tixie.booking.data.entity.Booking;
 import com.tixie.booking.data.entity.BookingItems;
 import com.tixie.booking.repository.BookingItemRepository;
 import com.tixie.booking.repository.BookingRepository;
+import com.tixie.booking.security.AuthenticatedUser;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -74,12 +78,12 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public Booking createBooking(BookingRequestDTO bookingRequestDTO) {
-        if (verifyUserExist(bookingRequestDTO.getUserId()) == null) {
-            return null;
-        }
+        AuthenticatedUser user = (AuthenticatedUser)
+        SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        int userId = user.getId();
         List<TicketsDTO> tickets = ticketApiClient.getTickets(bookingRequestDTO);
         Booking newBooking = new Booking();
-        newBooking.setBoUserId(bookingRequestDTO.getUserId());
+        newBooking.setBoUserId(userId);
         newBooking.setBoStatus("PAYMENT_EXPECTED");
         BigDecimal totalPrice = tickets.stream().map(TicketsDTO::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
         newBooking.setBoTotalPrice(totalPrice);
@@ -100,8 +104,7 @@ public class BookingServiceImpl implements BookingService {
     public Booking confirmBooking(int bookingId) {
         Booking booking = getBookingById(bookingId);
         int[] ticketIds = booking.getBookingItems().stream().mapToInt(BookingItems::getBiTicketId).toArray();
-        BookingRequestDTO requestDTO = new BookingRequestDTO(ticketIds);
-        requestDTO.setUserId(booking.getBoUserId());
+        ReservedTicketOpsDTO requestDTO = new ReservedTicketOpsDTO(ticketIds, booking.getBoUserId());
         ticketApiClient.confirmBooking(requestDTO);
         booking.setBoStatus("COMPLETE");
         booking = bookingRepository.save(booking);

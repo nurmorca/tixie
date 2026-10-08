@@ -1,6 +1,7 @@
 package com.tixie.booking.client;
 
 import com.tixie.booking.data.dto.BookingRequestDTO;
+import com.tixie.booking.data.dto.ReservedTicketOpsDTO;
 import com.tixie.booking.data.dto.TicketsDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,7 @@ public class TicketApiClient {
         this.restClient = restClient;
     }
 
-    public String confirmBooking(BookingRequestDTO dto) {
+    public String confirmBooking(ReservedTicketOpsDTO dto) {
         return restClient.post()
                 .uri("/api/ticket/completeReservation")
                 .body(dto)
