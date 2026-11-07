@@ -35,7 +35,7 @@ public class JwtService {
         .claim("role", principal.getAuthorities().iterator().next().getAuthority())
         .issuedAt(now)
         .expiration(expiry)
-        .signWith(signingKey)
+        .signWith(signingKey,  Jwts.SIG.HS256)
         .compact();
     }
 

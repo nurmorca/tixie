@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"ticket/data/domain"
 	"ticket/data/dto"
+	"ticket/middleware"
 	"ticket/service"
 
 	"github.com/labstack/echo/v4"
@@ -23,24 +24,28 @@ func NewTicketController(service service.ITicketService) *TicketController {
 	}
 }
 
-func (ticketController *TicketController) RegisterRoutes(e *echo.Echo) {
-	// event handling
-	e.GET("/api/event/:id", ticketController.GetEventById)
-	e.GET("/api/event/", ticketController.GetAllEvents)
-	e.POST("/api/event/", ticketController.CreateEvent)
-	e.PUT("/api/event/:id", ticketController.UpdateDescription)
-	e.DELETE("/api/event/:id", ticketController.DeleteEvent)
-	e.GET("/api/event/:id/seats", ticketController.GetSeatsForEvent)
-	e.GET("/api/event/:id/tickets", ticketController.GetAllTicketsForEvent)
+func (ticketController *TicketController) RegisterRoutes(e *echo.Echo, secret []byte) {
+	auth := middleware.JWTAuth(secret)
+	admin := middleware.RequireRole("ROLE_ADMIN")
+	service := middleware.RequireRole("ROLE_SERVICE")
 
-	// ticket handling
-	e.GET("/api/ticket/available/:eventId", ticketController.GetAvailableSeatsForEvent)
-	e.POST("/api/ticket/lock", ticketController.LockTickets)
-	e.POST("/api/ticket/release", ticketController.ReleaseTickets)
-	e.POST("/api/ticket/checkReservation", ticketController.CheckUserReservation)
-	e.POST("/api/ticket/completeReservation", ticketController.CompleteReservation)
-	e.POST("/api/ticket/initiateTicketReservation", ticketController.InitiateTicketReservation)
-	e.POST("/api/ticket/freeTickets", ticketController.FreeTickets)
+	// event handling
+	e.GET("/api/event/:id", ticketController.GetEventById, auth)
+	e.GET("/api/event/", ticketController.GetAllEvents, auth)
+	e.POST("/api/event/", ticketController.CreateEvent, auth, admin)
+	e.PUT("/api/event/:id", ticketController.UpdateDescription, auth, admin)
+	e.DELETE("/api/event/:id", ticketController.DeleteEvent, auth, admin)
+	e.GET("/api/event/:id/seats", ticketController.GetSeatsForEvent, auth)
+	e.GET("/api/event/:id/tickets", ticketController.GetAllTicketsForEvent, auth)
+
+	// ticket handling (called by booking)
+	e.GET("/api/ticket/available/:eventId", ticketController.GetAvailableSeatsForEvent, auth)
+	e.POST("/api/ticket/lock", ticketController.LockTickets, auth, service)
+	e.POST("/api/ticket/release", ticketController.ReleaseTickets, auth, service)
+	e.POST("/api/ticket/checkReservation", ticketController.CheckUserReservation, auth, service)
+	e.POST("/api/ticket/completeReservation", ticketController.CompleteReservation, auth, service)
+	e.POST("/api/ticket/initiateTicketReservation", ticketController.InitiateTicketReservation, auth, service)
+	e.POST("/api/ticket/freeTickets", ticketController.FreeTickets, auth, service)
 }
 
 func (ticketController TicketController) FreeTickets(c echo.Context) error {

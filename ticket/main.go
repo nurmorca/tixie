@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
+	"os"
 	"ticket/common/app"
 	"ticket/common/cache"
 	"ticket/common/database"
@@ -22,7 +24,11 @@ func main() {
 	ticketRepository := repository.NewTicketRepository(dbPool)
 	ticketService := service.NewTicketService(ticketRepository, rdb)
 	productController := controller.NewTicketController(ticketService)
-	productController.RegisterRoutes(e)
+	secret := []byte(os.Getenv("JWT_SECRET"))
+	if len(secret) < 32 {
+		log.Fatal("JWT_SECRET must be set and at least 32 bytes")
+	}
+	productController.RegisterRoutes(e, secret)
 	for _, r := range e.Routes() {
 		fmt.Printf("ROUTE: %s %s\n", r.Method, r.Path)
 	}

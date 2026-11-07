@@ -6,6 +6,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+import com.tixie.booking.security.JwtService;
+
 @Configuration
 public class RestClientConfig
 {
@@ -13,15 +15,6 @@ public class RestClientConfig
     private String userUrl;
     @Value("${services.ticket.url}")
     private String ticketUrl;
-
-    @Bean
-    public RestClient ticketRestClient()
-    {
-        return RestClient.builder()
-                .baseUrl(ticketUrl)
-                .requestFactory(getHttpComponentsClientHttpRequestFactory())
-                .build();
-    }
 
     @Bean
     public RestClient userRestClient() {
@@ -36,5 +29,17 @@ public class RestClientConfig
         factory.setConnectionRequestTimeout(10_000);
         factory.setReadTimeout(10_000);
         return factory;
+    }
+
+    @Bean
+    public RestClient ticketRestClient(JwtService jwtService) {
+        return RestClient.builder()
+                .baseUrl(ticketUrl)
+                .requestFactory(getHttpComponentsClientHttpRequestFactory())
+                .requestInterceptor((request, body, execution) -> {
+                    request.getHeaders().setBearerAuth(jwtService.generateServiceToken());
+                    return execution.execute(request, body);
+                })
+                .build();
     }
 }

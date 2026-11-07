@@ -33,4 +33,15 @@ public class JwtService {
     public boolean isTokenExpired(String token) {
         return extractAllClaims(token).getExpiration().before(new Date());
     }
+
+    public String generateServiceToken() {
+    Date now = new Date();
+    return Jwts.builder()
+            .subject("booking-service")
+            .claim("role", "ROLE_SERVICE")
+            .issuedAt(now)
+            .expiration(new Date(now.getTime() + 5 * 60 * 1000)) // 5 minutes
+            .signWith(signingKey, Jwts.SIG.HS256)
+            .compact();
+}
 }
