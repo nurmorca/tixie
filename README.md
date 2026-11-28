@@ -20,10 +20,12 @@ a microservices-based event ticketing platform where users can register, browse 
 
 ## progress
 
-**what's cooking:** will be adding api gateway with trafeik. it's going to be part of v0.9
+**what's cooking:** going through backlog and fixing what is broken/needs to change after auth and api gateway added.
 
 ### v0.9
 - added auth to ticket service. flow is: event searching (event requeests related with reads/get requests) can be simply done with user jt token. event posting/patching is only available to admin. ticket requests only accepts booking-service-created tokens with the role service.  
+- added trafeik aka the api gateway. right now, everything goes thru the 80 port (requests look like POST http://localhost/api/auth/login). rate limit is also implemented. 
+- added k6 test script for load testing. this is just a starter on the test side of things, i'll try to add some new scripts for race conditions and do a stress test as well.
 
 ### v0.8
 - added auth to booking service. going jwt based, we now don't put userId in the request body and instead retrieve it from the auth token! amazing stuff. rn don't have the logic which adds auth token in as a header and calls that service but if i deem it necessary that's going to be added. that's all.

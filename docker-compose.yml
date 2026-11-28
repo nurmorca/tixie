@@ -3,6 +3,20 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+  
+  traefik:
+    image: traefik:v3
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedByDefault=false
+      - --entrypoints.web.address=:80
+      - --api.insecure=true        # dashboard, dev only
+    ports:
+      - "80:80"
+      - "8088:8080"                # dashboard (8080 is taken by user)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    
 
   user-postgres:
     image: postgres:15
@@ -19,8 +33,6 @@ services:
 
   user:
     build: ./user
-    ports:
-      - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://user-postgres:5432/userdb
       SPRING_DATASOURCE_USERNAME: admin
@@ -28,6 +40,17 @@ services:
       JWT_SECRET: dev-only-replace-me-with-a-long-random-value-1234567890
     depends_on:
       - user-postgres
+    labels:
+      - traefik.http.middlewares.rate-login.ratelimit.average=10
+      - traefik.http.middlewares.rate-login.ratelimit.period=1m
+      - traefik.http.middlewares.rate-login.ratelimit.burst=10
+      - traefik.http.routers.user-login.rule=Path(`/api/auth/login`) || Path(`/api/user/register`)
+      - traefik.http.routers.user-login.priority=100
+      - traefik.http.routers.user-login.service=user
+      - traefik.http.routers.user-login.middlewares=rate-login
+      - traefik.enable=true
+      - traefik.http.routers.user.rule=PathPrefix(`/api/user`) || PathPrefix(`/api/auth`)
+      - traefik.http.services.user.loadbalancer.server.port=8080
 
   ticket-postgres:
     image: postgres:15
@@ -43,8 +66,6 @@ services:
 
   ticket:
     build: ./ticket
-    ports:
-      - "8081:8081"
     environment:
       DB_HOST: ticket-postgres
       DB_PORT: 5432
@@ -58,6 +79,10 @@ services:
     depends_on:
       - ticket-postgres
       - redis
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ticket.rule=PathPrefix(`/api/event`)
+      - traefik.http.services.ticket.loadbalancer.server.port=8081
 
   booking-postgres:
     image: postgres:15
@@ -73,8 +98,6 @@ services:
 
   boooking:
     build: ./booking
-    ports:
-      - "8082:8082"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://booking-postgres:5432/bookingdb
       SPRING_DATASOURCE_USERNAME: admin
@@ -82,6 +105,14 @@ services:
       JWT_SECRET: dev-only-replace-me-with-a-long-random-value-1234567890
     depends_on:
       - booking-postgres
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.booking.rule=PathPrefix(`/api/booking`)
+      - traefik.http.services.booking.loadbalancer.server.port=8082
+      - traefik.http.middlewares.rate-booking.ratelimit.average=30
+      - traefik.http.middlewares.rate-booking.ratelimit.period=1m
+      - traefik.http.middlewares.rate-booking.ratelimit.burst=10
+      - traefik.http.routers.booking.middlewares=rate-booking
 
 
 volumes:
