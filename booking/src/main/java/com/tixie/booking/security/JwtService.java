@@ -2,7 +2,6 @@ package com.tixie.booking.security;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import java.util.function.Function;
 
 import javax.crypto.SecretKey;
 

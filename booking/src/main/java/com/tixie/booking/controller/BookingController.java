@@ -23,6 +23,7 @@ public class BookingController {
     }
 
     @GetMapping("/list")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<Booking>> getAllBookings() {
         return ResponseEntity.ok(bookingService.getAllBookings());
     }
@@ -34,11 +35,13 @@ public class BookingController {
     }
 
     @GetMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN') or @bookingSecurity.isOwner(#id, authentication.principal.id)")
     public ResponseEntity<String> getBookingStatus(@PathVariable int id) {
         return ResponseEntity.ok(bookingService.getStatusForBooking(id));
     }
 
     @GetMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('ADMIN') or @bookingSecurity.isOwner(#id, authentication.principal.id)")
     public ResponseEntity<String> cancelBooking(@PathVariable int id) {
         bookingService.cancelBooking(id);
         return ResponseEntity.ok("Booking canceled");
@@ -51,11 +54,13 @@ public class BookingController {
     }
 
     @GetMapping("{id}/confirm")
+    @PreAuthorize("hasRole('ADMIN') or @bookingSecurity.isOwner(#id, authentication.principal.id)")
     public ResponseEntity<Booking> confirmBooking(@PathVariable int bookingId) {
         return ResponseEntity.ok(bookingService.confirmBooking(bookingId));
     }
 
     @GetMapping("{id}/attemptPayment")
+    @PreAuthorize("hasRole('ADMIN') or @bookingSecurity.isOwner(#id, authentication.principal.id)")
     public ResponseEntity<String> updateLastPaymentAttemptTime(@PathVariable int id) {
         bookingService.updateLastPaymentAttemptTimeForBooking(id);
         return ResponseEntity.ok("timeUpdated");

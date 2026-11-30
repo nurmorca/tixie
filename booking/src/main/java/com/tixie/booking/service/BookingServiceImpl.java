@@ -5,7 +5,6 @@ import com.tixie.booking.client.UserApiClient;
 import com.tixie.booking.data.dto.BookingRequestDTO;
 import com.tixie.booking.data.dto.ReservedTicketOpsDTO;
 import com.tixie.booking.data.dto.TicketsDTO;
-import com.tixie.booking.data.dto.UserDTO;
 import com.tixie.booking.data.entity.Booking;
 import com.tixie.booking.data.entity.BookingItems;
 import com.tixie.booking.repository.BookingItemRepository;
@@ -29,15 +28,13 @@ public class BookingServiceImpl implements BookingService {
 
     private BookingRepository bookingRepository;
     private BookingItemRepository bookingItemRepository;
-    private UserApiClient userApiClient;
     private Logger logger = LoggerFactory.getLogger(BookingServiceImpl.class);
     private TicketApiClient ticketApiClient;
 
     @Autowired
-    public BookingServiceImpl (BookingRepository bookingRepository, BookingItemRepository bookingItemRepository, UserApiClient userApiClient, TicketApiClient ticketApiClient) {
+    public BookingServiceImpl (BookingRepository bookingRepository, BookingItemRepository bookingItemRepository, TicketApiClient ticketApiClient) {
         this.bookingRepository = bookingRepository;
         this.bookingItemRepository = bookingItemRepository;
-        this.userApiClient = userApiClient;
         this.ticketApiClient = ticketApiClient;
     }
 
@@ -109,12 +106,5 @@ public class BookingServiceImpl implements BookingService {
         booking.setBoStatus("COMPLETE");
         booking = bookingRepository.save(booking);
         return booking;
-    }
-
-    private UserDTO verifyUserExist(int userId) {
-        if (userId == 0) {
-            return null;
-        }
-        return userApiClient.getUserById(userId);
     }
 }
