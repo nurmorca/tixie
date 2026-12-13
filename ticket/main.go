@@ -20,6 +20,9 @@ func main() {
 	e := echo.New()
 	configManager := app.NewConfigManager()
 	dbPool := database.GetConnectionPool(ctx, configManager.PostgreSqlConfig)
+	if err := database.RunMigrations(configManager.PostgreSqlConfig); err != nil {
+		log.Fatalf("migration failed: %v", err)
+	}
 	rdb := cache.GetRedisClient(ctx, configManager.RedisConfig)
 	ticketRepository := repository.NewTicketRepository(dbPool)
 	ticketService := service.NewTicketService(ticketRepository, rdb)

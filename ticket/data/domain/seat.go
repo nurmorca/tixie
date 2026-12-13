@@ -9,4 +9,5 @@ type Seat struct {
 	SeSeatNumber int64     `db:"se_seat_number" json:"seat_number"`
 	SeSeatType   string    `db:"se_seat_type" json:"seat_type"`
 	SeCreatedAt  time.Time `db:"se_created_at" json:"created_at"`
+	SeUpdatedAt  time.Time `db:"se_updated_at" json:"updated_at"`
 }

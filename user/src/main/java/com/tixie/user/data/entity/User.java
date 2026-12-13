@@ -2,6 +2,9 @@ package com.tixie.user.data.entity;
 
 import java.sql.Timestamp;
 
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -16,20 +19,30 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="US_ID")
     private int usId;
+
     @Column(name="US_FIRST_NAME", nullable = false, length = 80)
     private String usFirstName;
+
     @Column(name="US_LAST_NAME", nullable = false, length = 80)
     private String usLastName;
+
     @Column(name="US_EMAIL", nullable = false, unique = true)
     private String usEmail;
-    @Column(name="US_PHONE_NUMBER")
+
+    @Column(name="US_PHONE_NUMBER", nullable = false, unique = true)
     private String usPhoneNumber;
-    @Column(name="US_CREATED_AT")
+
+    @CreationTimestamp
+    @Column(name="US_CREATED_AT", nullable = false)
     private Timestamp usCreatedAt;
-    @Column(name="US_UPDATED_AT")
+
+    @UpdateTimestamp
+    @Column(name="US_UPDATED_AT", nullable = false)
     private Timestamp usUpdatedAt;
+
     @Column(name="US_PASSWORD", nullable = false, length = 200)
     private String usPassword;
+    
     @Column(name="US_ROLE", nullable = false, length = 200)
     private String usRole;
 

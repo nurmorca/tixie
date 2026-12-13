@@ -13,5 +13,6 @@ type Ticket struct {
 	Status      string          `db:"ti_status" json:"seat_status"`
 	Price       decimal.Decimal `db:"ti_price" json:"price"`
 	TiCreatedAt time.Time       `db:"ti_created_at" json:"created_at"`
+	TiUpdatedAt time.Time       `db:"ti_updated_at" json:"updated_at"`
 	TiSeat      Seat            `db:"seat" json:"seat,omitempty"`
 }

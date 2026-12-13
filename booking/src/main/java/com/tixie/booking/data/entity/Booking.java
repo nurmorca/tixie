@@ -7,6 +7,9 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
 
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 @Entity
 @Table(name="BOOKING")
 public class Booking {
@@ -18,14 +21,24 @@ public class Booking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="BO_ID")
     private int boId;
+
     @Column(name="BO_USER_ID", nullable = false)
     private int boUserId;
+
     @Column(name="BO_TOTAL_PRICE", nullable = false)
     private BigDecimal boTotalPrice;
+
     @Column(name="BO_STATUS", nullable = false, length = 80)
     private String boStatus;
-    @Column(name="BO_CREATED_AT")
+
+    @CreationTimestamp
+    @Column(name="BO_CREATED_AT", nullable = false)
     private Timestamp boCreatedAt;
+
+    @UpdateTimestamp
+    @Column(name="BO_UPDATED_AT", nullable=false)
+    private Timestamp boUpdatedAt;
+
     @Column(name="BO_LAST_PAYMENT_ATTEMPT_AT")
     private Timestamp boLastPaymentAttemptAt;
 
@@ -88,6 +101,24 @@ public class Booking {
     public void setBoLastPaymentAttemptAt(Timestamp boLastPaymentAttemptAt) {
         this.boLastPaymentAttemptAt = boLastPaymentAttemptAt;
     }
+
+    public Timestamp getBoUpdatedAt() {
+        return boUpdatedAt;
+    }
+
+    public void setBoUpdatedAt(Timestamp boUpdatedAt) {
+        this.boUpdatedAt = boUpdatedAt;
+    }
+
+    public List<BookingItems> getBoBookingItems() {
+        return boBookingItems;
+    }
+
+    public void setBoBookingItems(List<BookingItems> boBookingItems) {
+        this.boBookingItems = boBookingItems;
+    }
+
+    
 }
 
 
